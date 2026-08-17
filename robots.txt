@@ -1,0 +1,13 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /officer/
+Disallow: /api/
+Disallow: /uploads/
+Disallow: /tests/
+Disallow: /*.php$
+
+Sitemap: https://yourdomain.com/sitemap.xml
+
+# Crawl delay (optional - delays crawling to reduce server load)
+Crawl-delay: 1

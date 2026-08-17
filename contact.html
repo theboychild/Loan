@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contact — Loan Management System</title>
+  <link rel="icon" type="image/png" href="assets/img/favicon.png">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="web_assets/css/web_style.css">
+</head>
+<body>
+  <div class="site-bg" aria-hidden="true"></div>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="home.html" class="logo"><img src="LMS.png" alt="LMS" class="logo-img"></a>
+      <nav class="main-nav">
+        <button class="nav-toggle" aria-label="Toggle navigation" onclick="toggleNav()">
+          <span class="bar"></span>
+          <span class="bar"></span>
+          <span class="bar"></span>
+        </button>
+        <ul class="nav-links">
+          <li><a href="home.html">Home</a></li>
+          <li><a href="about.html">About</a></li>
+          <li><a href="services.html">Services</a></li>
+          <li><a href="portfolio.html">Portfolio</a></li>
+          <li><a href="contact.html" class="active">Contact</a></li>
+        </ul>
+        <!-- Login button removed for public site -->
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-header">
+      <div class="container">
+        <h1>Contact Us</h1>
+        <p>Get in touch with our team for inquiries and consultations</p>
+      </div>
+    </section>
+
+    <section class="contact-section">
+      <div class="container">
+        <div class="contact-wrapper">
+          <div class="contact-form-wrapper">
+            <h2>Send us a Message</h2>
+            <form action="#" method="POST" class="contact-form">
+              <div class="form-group"><label for="name">Full Name *</label><input type="text" id="name" class="form-control" required></div>
+              <div class="form-group"><label for="email">Email Address *</label><input type="email" id="email" class="form-control" required></div>
+              <div class="form-group"><label for="phone">Phone Number</label><input type="tel" id="phone" class="form-control"></div>
+              <div class="form-group"><label for="subject">Subject *</label><input type="text" id="subject" class="form-control" required></div>
+              <div class="form-group"><label for="message">Message *</label><textarea id="message" class="form-control" rows="6" required></textarea></div>
+              <button type="submit" class="btn btn-primary">Send Message</button>
+            </form>
+          </div>
+
+          <div class="contact-details-wrapper">
+            <h2>Contact Information</h2>
+            <div class="contact-info-card"><div class="info-icon"><i class="fas fa-map-marker-alt"></i></div><h3>Office Location</h3><p>Namungoona opposite Total Fuel Station<br>Kampala, Uganda</p></div>
+            <div class="contact-info-card"><div class="info-icon"><i class="fas fa-phone"></i></div><h3>Phone Numbers</h3><p><a href="tel:+256700469393">+256 700469393</a><br><a href="tel:+256789919603">+256 789919603</a></p></div>
+            <div class="contact-info-card"><div class="info-icon"><i class="fas fa-envelope"></i></div><h3>Email</h3><p><a href="mailto:support@yourdomain.com">support@yourdomain.com</a></p></div>
+            <div class="contact-info-card"><div class="info-icon"><i class="fas fa-briefcase"></i></div><h3>LinkedIn</h3><p><a href="https://www.linkedin.com/" target="_blank">Loan Management System</a></p></div>
+            <div class="contact-map"><iframe src="https://www.google.com/maps?q=Namungoona+opposite+Total+Kampala+Uganda&output=embed" width="100%" height="300" style="border:0; border-radius:8px;" allowfullscreen="" loading="lazy"></iframe></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta-section">
+      <div class="container">
+        <h2>We Look Forward to Hearing From You</h2>
+        <p>Our team is ready to assist with your property management needs.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner"><div class="footer-left"><p>&copy; 2025 Loan Management System. All rights reserved.</p></div><div class="footer-right"><nav class="footer-nav"><a href="home.html">Home</a><a href="about.html">About</a><a href="services.html">Services</a><a href="contact.html">Contact</a></nav></div></div>
+  </footer>
+  <script>document.querySelectorAll('.footer-left p').forEach(function(el){el.innerHTML = '&copy; ' + new Date().getFullYear() + ' Loan Management System. All rights reserved.'});</script>
+
+  <script src="web_assets/js/web_main.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Waive Button Test</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        .modal {
+            position: fixed;
+            z-index: 2000;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.7);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        .modal.show {
+            display: flex;
+        }
+        .modal-content {
+            background-color: white;
+            border-radius: 8px;
+            width: 100%;
+            max-width: 680px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            max-height: calc(100vh - 40px);
+            box-sizing: border-box;
+        }
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid #dee2e6;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .modal-body {
+            padding: 20px;
+            overflow-y: auto;
+        }
+        .modal-footer {
+            padding: 14px 22px;
+            border-top: 1px solid #dee2e6;
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+        }
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="container mt-4">
+        <h2>Waive Button Test</h2>
+        <p>Click the button below to test the waive modal functionality:</p>
+        
+        <button type="button" class="btn btn-warning btn-sm" onclick="openWaiveModal(123, 1500.00, 'KES 1,500.00');" title="Waive Overdue Interest">
+            <i class="fas fa-hand-holding-usd"></i> Test Waive Button
+        </button>
+        
+        <div class="mt-3">
+            <button type="button" class="btn btn-info btn-sm" onclick="testZeroInterest()">
+                Test Zero Interest
+            </button>
+            
+            <button type="button" class="btn btn-secondary btn-sm" onclick="testHighInterest()">
+                Test High Interest
+            </button>
+        </div>
+        
+        <div class="mt-4">
+            <h4>Console Output:</h4>
+            <div id="console-output" style="background: #f8f9fa; padding: 10px; border-radius: 4px; font-family: monospace; min-height: 100px;">
+                Console messages will appear here...
+            </div>
+        </div>
+    </div>
+
+    <!-- Waive Interest Modal -->
+    <div id="waiveModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-hand-holding-usd"></i> Record Overdue Interest</h2>
+                <button type="button" class="modal-close" onclick="closeWaiveModal()">✕</button>
+            </div>
+            <div class="modal-body">
+                <form id="waiveForm" method="POST">
+                    <input type="hidden" name="action" value="waive_interest">
+                    <input type="hidden" name="customer_id" value="1">
+                    <input type="hidden" name="loan_id" id="waiveLoanId">
+                    
+                    <div class="form-group">
+                        <label for="waiveLoanInfo">Loan Information</label>
+                        <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin-bottom: 15px;">
+                            <p><strong>Loan ID:</strong> <span id="waiveLoanIdDisplay"></span></p>
+                            <p><strong>Calculated Overdue Interest:</strong> <span id="waiveCalculatedInterestDisplay" style="color: #6c757d; font-weight: bold;"></span></p>
+                            <p id="waiveZeroInterestMessage" style="color: #6c757d; font-style: italic; display: none;">This loan is overdue but no interest has been calculated yet. You can set an interest amount below.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="waiveInterestAmount">Overdue Interest Amount to Record *</label>
+                        <div class="input-group">
+                            <span class="input-group-text">KES</span>
+                            <input type="number" name="overdue_interest" id="waiveInterestAmountInput" class="form-control" min="0" step="0.01" required placeholder="0.00">
+                        </div>
+                        <small class="form-text text-muted">Enter the overdue interest amount to be recorded. This will be added to the customer's balance.</small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="waiveReason">Reason for Recording Interest *</label>
+                        <select name="reason" id="waiveReason" class="form-control" required>
+                            <option value="">Select a reason...</option>
+                            <option value="financial_hardship">Customer Financial Hardship</option>
+                            <option value="good_payment_history">Good Payment History</option>
+                            <option value="administrative_error">Administrative Error</option>
+                            <option value="customer_relationship">Customer Relationship</option>
+                            <option value="partial_payment">Partial Payment Arrangement</option>
+                            <option value="other">Other Reason</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="waiveNotes">Additional Notes</label>
+                        <textarea name="notes" id="waiveNotes" rows="4" class="form-control" placeholder="Provide additional details about why this interest is being recorded..."></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <div style="background: #fff3cd; border: 1px solid #ffeaa7; padding: 12px; border-radius: 6px;">
+                            <p style="margin: 0; color: #856404;">
+                                <i class="fas fa-exclamation-triangle"></i> 
+                                <strong>Warning:</strong> This action will record overdue interest of 
+                                <span id="waiveWarningAmount"></span> to the customer's balance. This cannot be undone.
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <div class="modal-footer">
+                        <button type="button" onclick="closeWaiveModal()" class="btn btn-outline">Cancel</button>
+                        <button type="submit" class="btn btn-warning" onclick="return confirm('Are you sure you want to record this overdue interest amount? This action cannot be undone.')">
+                            <i class="fas fa-hand-holding-usd"></i> Record Interest
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Helper function to format currency (simulate the PHP function)
+        function formatCurrency(amount) {
+            return 'KES ' + parseFloat(amount).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+        }
+
+        // Log to console output div
+        function log(message) {
+            const output = document.getElementById('console-output');
+            output.innerHTML += '<br>' + new Date().toLocaleTimeString() + ': ' + message;
+            output.scrollTop = output.scrollHeight;
+        }
+
+        // Test functions
+        function testZeroInterest() {
+            log('Testing zero interest scenario...');
+            openWaiveModal(456, 0, 'KES 0.00');
+        }
+
+        function testHighInterest() {
+            log('Testing high interest scenario...');
+            openWaiveModal(789, 25000.50, 'KES 25,000.50');
+        }
+
+        // Main waive modal function
+        function openWaiveModal(loanId, interestAmount, formattedAmount) {
+            log('Opening waive modal for Loan #' + loanId + ' with interest: ' + formattedAmount);
+            
+            try {
+                document.getElementById('waiveLoanId').value = loanId;
+                document.getElementById('waiveLoanIdDisplay').textContent = '#' + loanId;
+                document.getElementById('waiveCalculatedInterestDisplay').textContent = formattedAmount;
+                
+                // Set the editable interest amount to the calculated value
+                document.getElementById('waiveInterestAmountInput').value = interestAmount.toFixed(2);
+                document.getElementById('waiveWarningAmount').textContent = formatCurrency(interestAmount);
+                
+                // Show/hide zero interest message
+                const zeroInterestMessage = document.getElementById('waiveZeroInterestMessage');
+                if (interestAmount == 0) {
+                    zeroInterestMessage.style.display = 'block';
+                    document.getElementById('waiveCalculatedInterestDisplay').style.color = '#6c757d';
+                    log('Zero interest detected - showing special message');
+                } else {
+                    zeroInterestMessage.style.display = 'none';
+                    document.getElementById('waiveCalculatedInterestDisplay').style.color = '#6c757d';
+                    log('Non-zero interest detected - hiding special message');
+                }
+                
+                // Update warning amount when user changes the input
+                const interestInput = document.getElementById('waiveInterestAmountInput');
+                interestInput.addEventListener('input', function() {
+                    const newAmount = parseFloat(this.value) || 0;
+                    document.getElementById('waiveWarningAmount').textContent = formatCurrency(newAmount);
+                    log('User changed interest amount to: ' + formatCurrency(newAmount));
+                });
+                
+                document.getElementById('waiveModal').classList.add('show');
+                log('Modal opened successfully');
+                
+            } catch (error) {
+                log('ERROR: ' + error.message);
+                console.error('Waive modal error:', error);
+            }
+        }
+
+        function closeWaiveModal() {
+            log('Closing waive modal...');
+            try {
+                document.getElementById('waiveModal').classList.remove('show');
+                document.getElementById('waiveForm').reset();
+                log('Modal closed successfully');
+            } catch (error) {
+                log('ERROR closing modal: ' + error.message);
+            }
+        }
+
+        // Handle form submission
+        document.getElementById('waiveForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            log('Form submitted - simulating backend processing...');
+            
+            const loanId = document.getElementById('waiveLoanId').value;
+            const interestAmount = document.getElementById('waiveInterestAmountInput').value;
+            const reason = document.getElementById('waiveReason').value;
+            const notes = document.getElementById('waiveNotes').value;
+            
+            log('Form data:');
+            log('- Loan ID: ' + loanId);
+            log('- Interest Amount: KES ' + interestAmount);
+            log('- Reason: ' + reason);
+            log('- Notes: ' + notes);
+            
+            // Simulate success
+            setTimeout(() => {
+                alert('Interest recorded successfully! (This is a test)');
+                closeWaiveModal();
+            }, 1000);
+        });
+
+        // Modal click outside to close
+        document.getElementById('waiveModal').addEventListener('click', function(e) {
+            if (e.target === this) closeWaiveModal();
+        });
+
+        // Initial log
+        log('Waive button test page loaded successfully');
+    </script>
+</body>
+</html>
